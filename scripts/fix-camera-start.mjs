@@ -15,6 +15,17 @@ replaceExactly(
   'camera icon import',
 );
 replaceExactly(
+  "    setPixelRatio: (n: number) => void;",
+  "    setPixelRatio: (n: number) => void;\n    setClearColor: (color: number, alpha?: number) => void;",
+  'transparent AR canvas support',
+);
+replaceExactly(
+  "        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));",
+  "        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));\n        // The AR canvas must be transparent so the live camera video remains visible beneath it.\n        renderer.setClearColor(0x000000, 0);",
+  'make AR canvas transparent',
+);
+
+replaceExactly(
   "type UiStatus =\n  | 'boot'\n  | 'no-target'",
   "type UiStatus =\n  | 'boot'\n  | 'ready'\n  | 'no-target'",
   'ready UI status',
