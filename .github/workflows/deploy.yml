@@ -32,8 +32,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: source/webar_project/package-lock.json
 
       - name: Extract WebAR project
         run: |
@@ -47,25 +45,29 @@ jobs:
           test -f source/webar_project/public/targets/card.mind
           test -f source/webar_project/public/media/christmas-scene.mp4
 
-      - name: Configure Vite base path for GitHub Pages
+      - name: Configure Vite base path and asset URLs
         working-directory: source/webar_project
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
-          const file = 'vite.config.ts';
-          const source = fs.readFileSync(file, 'utf8');
-          const marker = '    plugins,';
-          if (!source.includes(marker)) {
-            throw new Error('Could not find the expected Vite config insertion point.');
+          const viteFile = 'vite.config.ts';
+          let vite = fs.readFileSync(viteFile, 'utf8');
+          if (!vite.includes("base: '/new-year-ar-card/'")) {
+            vite = vite.replace('    plugins,', "    base: '/new-year-ar-card/',\n    plugins,");
           }
-          const updated = source.replace(
-            marker,
-            "    base: '/new-year-ar-card/',\n" + marker
+          fs.writeFileSync(viteFile, vite);
+
+          const configFile = 'src/lib/config.ts';
+          let config = fs.readFileSync(configFile, 'utf8');
+          config = config.replace(
+            "mindTargetUrl: '/targets/card.mind'",
+            "mindTargetUrl: `${import.meta.env.BASE_URL}targets/card.mind`"
           );
-          if (updated === source) {
-            throw new Error('Could not apply GitHub Pages base path.');
-          }
-          fs.writeFileSync(file, updated);
+          config = config.replace(
+            "sceneVideoUrl: '/media/christmas-scene.mp4'",
+            "sceneVideoUrl: `${import.meta.env.BASE_URL}media/christmas-scene.mp4`"
+          );
+          fs.writeFileSync(configFile, config);
           NODE
 
       - name: Install dependencies
