@@ -56,6 +56,10 @@ jobs:
           grep -RniE "Наведи камеру|Выключить|mindar|video\.style|appendChild|zIndex|z-index|camera" source/webar_project/src --include='*.tsx' --include='*.ts' --include='*.css' | head -n 260
           echo "=== AR component ==="
           sed -n '1,360p' source/webar_project/src/components/ARExperience.tsx
+          echo "=== GLOBAL CSS ==="
+          sed -n '1,260p' source/webar_project/src/index.css
+          echo "=== VIDEO AR SCENE ==="
+          sed -n '1,220p' source/webar_project/src/lib/videoArScene.ts
 
       - name: Configure Vite base path and asset URLs
         working-directory: source/webar_project
