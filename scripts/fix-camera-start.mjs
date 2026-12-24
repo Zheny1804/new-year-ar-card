@@ -70,6 +70,43 @@ const startCallback = `
 
     try {
       await mind.start();
+
+      // Explicitly restore the live camera element above the page background,
+      // and keep the Three.js canvas transparent above the camera.
+      const cameraVideo = mind.video ?? containerRef.current?.querySelector('video') ?? null;
+      if (!cameraVideo) {
+        throw new Error('MindAR запустился, но видеопоток камеры не найден в AR-контейнере.');
+      }
+      cameraVideo.muted = true;
+      cameraVideo.playsInline = true;
+      cameraVideo.setAttribute('playsinline', '');
+      Object.assign(cameraVideo.style, {
+        position: 'absolute',
+        left: '0',
+        top: '0',
+        width: '100%',
+        height: '100%',
+        objectFit: 'cover',
+        zIndex: '1',
+        display: 'block',
+        opacity: '1',
+        visibility: 'visible',
+      });
+      const arCanvas = containerRef.current?.querySelector('canvas');
+      if (arCanvas) {
+        Object.assign(arCanvas.style, {
+          position: 'absolute',
+          left: '0',
+          top: '0',
+          width: '100%',
+          height: '100%',
+          zIndex: '2',
+          background: 'transparent',
+        });
+      }
+      mind.renderer.setClearColor(0x000000, 0);
+      await cameraVideo.play();
+
       setStatus(targetFoundRef.current ? 'tracking' : 'scanning');
 
       const tick = () => {
