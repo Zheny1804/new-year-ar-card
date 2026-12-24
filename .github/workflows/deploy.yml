@@ -7,6 +7,7 @@ on:
     paths:
       - "webar_updated_with_video.zip"
       - ".github/workflows/deploy.yml"
+      - "scripts/**"
   workflow_dispatch:
 
 permissions:
@@ -71,6 +72,9 @@ jobs:
           );
           fs.writeFileSync(configFile, config);
           NODE
+
+      - name: Prepare camera start from a user gesture
+        run: node scripts/fix-camera-start.mjs source/webar_project/src/components/ARExperience.tsx
 
       - name: Install dependencies
         working-directory: source/webar_project
