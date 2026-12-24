@@ -48,6 +48,15 @@ jobs:
           test -f source/webar_project/public/targets/card.mind
           test -f source/webar_project/public/media/christmas-scene.mp4
 
+      - name: Inspect AR camera implementation
+        run: |
+          echo "=== AR source files ==="
+          find source/webar_project/src -type f | sort
+          echo "=== Camera and video references ==="
+          grep -RniE "Наведи камеру|Выключить|mindar|video\.style|appendChild|zIndex|z-index|camera" source/webar_project/src --include='*.tsx' --include='*.ts' --include='*.css' | head -n 260
+          echo "=== AR component ==="
+          sed -n '1,360p' source/webar_project/src/components/ARExperience.tsx
+
       - name: Configure Vite base path and asset URLs
         working-directory: source/webar_project
         run: |
