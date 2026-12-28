@@ -31,8 +31,8 @@ replaceExactly(
   'ready UI status',
 );
 replaceExactly(
-  "  const audioEnabledRef = useRef(false);\n  const [status, setStatus] = useState<UiStatus>('boot');",
-  "  const audioEnabledRef = useRef(false);\n  const targetFoundRef = useRef(false);\n  const [status, setStatus] = useState<UiStatus>('boot');",
+  "  const audioEnabledRef = useRef(true);\n  const [status, setStatus] = useState<UiStatus>('boot');",
+  "  const audioEnabledRef = useRef(true);\n  const targetFoundRef = useRef(false);\n  const [status, setStatus] = useState<UiStatus>('boot');",
   'target found ref',
 );
 
@@ -67,6 +67,21 @@ const startCallback = `
     targetFoundRef.current = false;
     runningRef.current = true;
     setStatus('requesting-camera');
+
+    // Разблокируем звук AR-видео прямо внутри клика по кнопке: так браузер
+    // (включая iOS Safari) разрешит воспроизведение со звуком, когда открытка
+    // будет распознана.
+    const sceneVideo = videoRef.current;
+    if (sceneVideo && audioEnabledRef.current) {
+      try {
+        sceneVideo.muted = false;
+        sceneVideo.volume = 1;
+        const unlocking = sceneVideo.play();
+        sceneVideo.pause();
+        sceneVideo.currentTime = 0;
+        void Promise.resolve(unlocking).catch(() => {});
+      } catch { /* ignore */ }
+    }
 
     try {
       await mind.start();
